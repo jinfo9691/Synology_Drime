@@ -74,10 +74,22 @@ DrimeSync 為此自建 **manifest（本地狀態庫）**，記錄每個檔案的
 ### 2. 安裝套件
 
 1. 下載 `build/DrimeSync-1.0.0-0010.spk`
-   （[GitHub 倉庫](https://github.com/jinfo9691/Synology_Drime) → `build/` 資料夾，
-   或用 `curl -LO https://github.com/jinfo9691/Synology_Drime/raw/main/build/DrimeSync-1.0.0-0010.spk`）
+   （[GitHub 倉庫](https://github.com/jinfo9691/Synology_Drime) → `build/` 資料夾 → 右上角下載鈕；
+   倉庫為 Private，網頁需先登入）
 2. 把 `.spk` 放進 NAS（任何資料夾都行）
 3. **套件中心 → 手動安裝 → 選擇檔案**
+
+命令列下載（Private 倉庫需要 Personal Access Token）：
+
+```bash
+curl -L -H "Authorization: token <你的 PAT>" \
+  -o DrimeSync-1.0.0-0010.spk \
+  https://github.com/jinfo9691/Synology_Drime/raw/main/build/DrimeSync-1.0.0-0010.spk
+
+# 下載後先自我檢查封裝格式
+sha256sum DrimeSync-1.0.0-0010.spk
+# 14e3355915cbf5040e8bcbac5566833f1ec2904fde5356e2687a6b18eba32093
+```
 
 > 若前幾次安裝失敗，套件中心可能留著狀態為「損毀」的 DrimeSync。請先把它**移除**
 > （或用「修復」），再安裝新版，否則 DSM 會拒絕升級。
