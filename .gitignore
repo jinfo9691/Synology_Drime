@@ -1,7 +1,10 @@
 # Build artefacts
 build/stage/
-build/*.spk
-*.spk
+
+# The SPK itself IS tracked - it is the deliverable of this project and is
+# meant to be downloaded straight from the repository.
+# bin/ stays ignored: 164 MB of rclone binaries are fetched with
+# "python tools/fetch_rclone.py" instead.
 bin/
 
 # Local development state (may contain the Drime token and the password hash)
