@@ -1,9 +1,14 @@
 # Build artefacts
 build/stage/
 
-# The SPK itself IS tracked - it is the deliverable of this project and is
-# meant to be downloaded straight from the repository.
-# bin/ stays ignored: 164 MB of rclone binaries are fetched with
+# The SPK is NOT tracked in git. Every version would add ~53 MB to the
+# repository history, and git history cannot be rewritten away later.
+# It is published as a GitHub Release asset instead:
+#   https://github.com/jinfo9691/Synology_Drime/releases
+build/*.spk
+*.spk
+
+# bin/ stays ignored as well: 164 MB of rclone binaries are fetched with
 # "python tools/fetch_rclone.py" instead.
 bin/
 
