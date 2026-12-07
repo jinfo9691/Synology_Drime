@@ -73,8 +73,8 @@ DrimeSync 為此自建 **manifest（本地狀態庫）**，記錄每個檔案的
 
 ### 2. 安裝套件
 
-1. 下載 `build/DrimeSync-1.0.0-0010.spk`
-   （[GitHub 倉庫](https://github.com/jinfo9691/Synology_Drime) → `build/` 資料夾 → 右上角下載鈕；
+1. 下載最新版的 SPK
+   （[Releases 頁](https://github.com/jinfo9691/Synology_Drime/releases) → 選最新版本 → 下載 `.spk`；
    倉庫為 Private，網頁需先登入）
 2. 把 `.spk` 放進 NAS（任何資料夾都行）
 3. **套件中心 → 手動安裝 → 選擇檔案**
@@ -84,12 +84,16 @@ DrimeSync 為此自建 **manifest（本地狀態庫）**，記錄每個檔案的
 ```bash
 curl -L -H "Authorization: token <你的 PAT>" \
   -o DrimeSync-1.0.0-0010.spk \
-  https://github.com/jinfo9691/Synology_Drime/raw/main/build/DrimeSync-1.0.0-0010.spk
+  https://github.com/jinfo9691/Synology_Drime/releases/download/v1.0.0-0010/DrimeSync-1.0.0-0010.spk
 
 # 下載後先自我檢查封裝格式
 sha256sum DrimeSync-1.0.0-0010.spk
 # 14e3355915cbf5040e8bcbac5566833f1ec2904fde5356e2687a6b18eba32093
 ```
+
+> 為什麼 SPK 不放在 git 歷史裡？每個版本約 53 MB 且不可再壓縮，放進歷史會讓倉庫每發一版
+> 就胖 53 MB，而且 git 歷史無法事後清掉。成品檔改以 **Release 附件**發布，附件不計入
+> 倉庫大小，版本也不會被後續提交蓋掉。
 
 > 若前幾次安裝失敗，套件中心可能留著狀態為「損毀」的 DrimeSync。請先把它**移除**
 > （或用「修復」），再安裝新版，否則 DSM 會拒絕升級。
