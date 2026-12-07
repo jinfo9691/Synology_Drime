@@ -1,0 +1,26 @@
+#!/bin/sh
+# Post-installation: prepare the writable state directory and make sure the
+# bundled rclone binaries are executable.
+#
+# DSM 7 runs this script as the package user, so every operation that needs
+# root is optional and must not abort the installation.
+
+PACKAGE="DrimeSync"
+TARGET="${SYNOPKG_PKGDEST:-/var/packages/${PACKAGE}/target}"
+VARDIR="${SYNOPKG_PKGVAR:-/var/packages/${PACKAGE}/var}"
+
+mkdir -p "$VARDIR" "$VARDIR/logs" "$VARDIR/rclone" "$VARDIR/run" 2>/dev/null
+
+chmod 700 "$VARDIR" 2>/dev/null
+chmod 700 "$VARDIR/rclone" 2>/dev/null
+chmod 700 "$VARDIR/run" 2>/dev/null
+
+# The binaries already carry mode 0755 in package.tgz; this only repairs the
+# permission in case the archive was repacked on a system without exec bits.
+for binary in "$TARGET"/bin/rclone-linux-*; do
+    if [ -f "$binary" ]; then
+        chmod 755 "$binary" 2>/dev/null
+    fi
+done
+
+exit 0

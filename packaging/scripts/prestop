@@ -1,0 +1,63 @@
+#!/bin/sh
+# Called before the package is stopped or removed.
+
+PACKAGE="DrimeSync"
+PKGDEST="${SYNOPKG_PKGDEST:-/var/packages/${PACKAGE}/target}"
+VARDIR="${SYNOPKG_PKGVAR:-/var/packages/${PACKAGE}/var}"
+PIDFILE="${VARDIR}/run/${PACKAGE}.pid"
+
+# Terminate the rclone processes of this package.
+#
+# The service starts rclone as the package user, so the package user is
+# allowed to kill them. Without this an interrupted transfer survives the
+# service as an orphan and keeps uploading to Drime after the package was
+# stopped or removed.
+#
+# rclone is found by looking at the command line: every process we started
+# carries either the bundled binary or our own config file.
+kill_rclone() {
+    COUNT=0
+    ROUND=0
+    while [ $ROUND -lt 6 ]; do
+        FOUND=0
+        for CMDLINE in /proc/[0-9]*/cmdline; do
+            [ -r "$CMDLINE" ] || continue
+            LINE=`tr '\000' ' ' < "$CMDLINE" 2>/dev/null`
+            case "$LINE" in
+                *"${VARDIR}/rclone/rclone.conf"*|*"${PKGDEST}/bin/rclone-linux-"*) ;;
+                *) continue ;;
+            esac
+            PID=`echo "$CMDLINE" | sed 's#^/proc/##; s#/cmdline$##'`
+            if [ $ROUND -eq 0 ]; then
+                kill "$PID" 2>/dev/null && COUNT=$((COUNT + 1))
+            else
+                kill -9 "$PID" 2>/dev/null
+            fi
+            FOUND=$((FOUND + 1))
+        done
+        [ $FOUND -eq 0 ] && break
+        ROUND=$((ROUND + 1))
+        sleep 1
+    done
+    echo "Stopped ${COUNT} rclone process(es)."
+    return 0
+}
+
+if [ -f "$PIDFILE" ]; then
+    PID=`cat "$PIDFILE" 2>/dev/null`
+    if [ -n "$PID" ]; then
+        kill "$PID" 2>/dev/null
+        COUNT=0
+        while kill -0 "$PID" 2>/dev/null && [ $COUNT -lt 20 ]; do
+            sleep 1
+            COUNT=$((COUNT + 1))
+        done
+        kill -9 "$PID" 2>/dev/null
+    fi
+    rm -f "$PIDFILE"
+fi
+
+# The service is gone - now make sure that no transfer is left running.
+kill_rclone
+
+exit 0

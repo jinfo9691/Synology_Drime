@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>DrimeSync</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================ icon sprite ============================ -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-jobs" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-runs" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h16M4 20h10"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h16M4 20h10"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19C5 19 1 12 1 12a19 19 0 0 1 5.1-5.9M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a19 19 0 0 1-2.2 3.2M1 1l22 22"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 12H3M7 8l-4 4 4 4M13 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16.5h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<!-- ============================== login ============================== -->
+<div id="login-screen" class="login-screen">
+  <form id="login-form" class="login-card" autocomplete="off">
+    <div class="login-logo">
+      <svg class="icon icon-lg"><use href="#i-jobs"></use></svg>
+    </div>
+    <h1 class="login-title">DrimeSync</h1>
+    <p class="login-sub">Drime Cloud 備份管理主控台</p>
+    <div id="login-error" class="banner banner-error" hidden></div>
+    <label class="field">
+      <span class="field-label">使用者名稱</span>
+      <input id="login-username" class="input" type="text" value="admin" autocomplete="username" spellcheck="false">
+    </label>
+    <label class="field">
+      <span class="field-label">密碼</span>
+      <input id="login-password" class="input" type="password" autocomplete="current-password">
+    </label>
+    <button id="login-submit" class="btn btn-primary btn-block" type="submit">登入</button>
+    <p class="login-hint">初始密碼已列印於 DSM 套件的記錄檔（Log）中，可在 <code>日誌</code> 內找到「Web UI password」字樣。</p>
+  </form>
+</div>
+
+<!-- =============================== app =============================== -->
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="icon"><use href="#i-jobs"></use></svg></span>
+      <span class="brand-name">DrimeSync</span>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item is-active" type="button" data-section="dashboard">
+        <svg class="icon"><use href="#i-dashboard"></use></svg><span>概況</span>
+      </button>
+      <button class="nav-item" type="button" data-section="jobs">
+        <svg class="icon"><use href="#i-jobs"></use></svg><span>備份工作</span>
+      </button>
+      <button class="nav-item" type="button" data-section="runs">
+        <svg class="icon"><use href="#i-runs"></use></svg><span>執行紀錄</span>
+      </button>
+      <button class="nav-item" type="button" data-section="settings">
+        <svg class="icon"><use href="#i-settings"></use></svg><span>設定</span>
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="app-version" class="muted">v—</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h2 id="page-title" class="topbar-title">概況</h2>
+      <div class="topbar-right">
+        <span id="current-user" class="user-chip"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">
+          <svg class="icon"><use href="#i-logout"></use></svg><span>登出</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="content" class="content">
+
+      <!-- ------------------------- dashboard ------------------------- -->
+      <section id="section-dashboard" class="section">
+        <div id="dash-alerts" class="alert-stack"></div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Drime 連線狀態</div>
+            <div class="stat-value" id="stat-token">—</div>
+            <div class="stat-sub" id="stat-token-sub">載入中…</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">rclone 版本</div>
+            <div class="stat-value" id="stat-rclone">—</div>
+            <div class="stat-sub" id="stat-rclone-sub">載入中…</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">工作數</div>
+            <div class="stat-value" id="stat-jobs">—</div>
+            <div class="stat-sub" id="stat-jobs-sub">載入中…</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">最近執行時間</div>
+            <div class="stat-value" id="stat-last-run">—</div>
+            <div class="stat-sub" id="stat-last-run-sub">載入中…</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">最近執行紀錄</h3>
+            <span class="muted">最新 10 筆</span>
+          </div>
+          <div class="table-wrap" id="dash-runs-wrap">
+            <table class="table" id="dash-runs-table">
+              <thead>
+                <tr>
+                  <th>狀態</th><th>工作</th><th>觸發</th><th>上傳</th>
+                  <th>略過</th><th>失敗</th><th>耗時</th><th>動作</th>
+                </tr>
+              </thead>
+              <tbody id="dash-runs-body"></tbody>
+            </table>
+          </div>
+          <div id="dash-runs-empty" class="empty" hidden>
+            <svg class="icon"><use href="#i-runs"></use></svg>
+            <p>目前還沒有任何執行紀錄。</p>
+            <p class="muted">到「備份工作」建立第一個工作並按「執行」即可開始備份。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- --------------------------- jobs --------------------------- -->
+      <section id="section-jobs" class="section" hidden>
+        <div class="section-head">
+          <div class="section-head-text">
+            <h3 class="section-title">備份工作</h3>
+            <p class="muted">將 NAS 上的資料夾備份到 Drime Cloud。</p>
+          </div>
+          <button id="job-new" class="btn btn-primary" type="button">
+            <svg class="icon"><use href="#i-plus"></use></svg><span>新增工作</span>
+          </button>
+        </div>
+        <div class="card">
+          <div class="table-wrap" id="jobs-wrap">
+            <table class="table" id="jobs-table">
+              <thead>
+                <tr>
+                  <th>名稱</th><th>本機資料夾</th><th>Drime 目標</th><th>模式</th>
+                  <th>排程</th><th>上次執行</th><th>狀態</th><th class="col-actions">動作</th>
+                </tr>
+              </thead>
+              <tbody id="jobs-body"></tbody>
+            </table>
+          </div>
+          <div id="jobs-empty" class="empty" hidden>
+            <svg class="icon"><use href="#i-jobs"></use></svg>
+            <p>尚未建立任何備份工作。</p>
+            <p class="muted">按右上角的「新增工作」開始設定。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- --------------------------- runs --------------------------- -->
+      <section id="section-runs" class="section" hidden>
+        <div class="section-head">
+          <div class="section-head-text">
+            <h3 class="section-title">執行紀錄</h3>
+            <p class="muted">按一下任何一列即可開啟該次執行的詳細日誌。</p>
+          </div>
+          <div class="filters">
+            <label class="inline-field">
+              <span class="field-label">工作</span>
+              <select id="runs-filter-job" class="input select"><option value="">全部工作</option></select>
+            </label>
+            <label class="inline-field">
+              <span class="field-label">狀態</span>
+              <select id="runs-filter-status" class="input select">
+                <option value="">全部狀態</option>
+                <option value="running">執行中</option>
+                <option value="stopping">停止中</option>
+                <option value="queued">已排隊</option>
+                <option value="success">成功</option>
+                <option value="failed">失敗</option>
+                <option value="cancelled">已取消</option>
+              </select>
+            </label>
+            <button id="runs-refresh" class="btn btn-sm" type="button">重新整理</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap" id="runs-wrap">
+            <table class="table" id="runs-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>狀態</th><th>工作</th><th>類型</th><th>觸發</th>
+                  <th>開始時間</th><th>上傳</th><th>略過</th><th>失敗</th>
+                  <th>刪除</th><th>上傳量</th><th>耗時</th><th>動作</th>
+                </tr>
+              </thead>
+              <tbody id="runs-body"></tbody>
+            </table>
+          </div>
+          <div id="runs-empty" class="empty" hidden>
+            <svg class="icon"><use href="#i-runs"></use></svg>
+            <p>沒有符合條件的執行紀錄。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------- settings ------------------------- -->
+      <section id="section-settings" class="section" hidden>
+        <form id="settings-form" class="settings-form" autocomplete="off">
+          <div class="card">
+            <div class="card-head"><h3 class="card-title">Drime 連線</h3></div>
+            <div class="card-body">
+              <p class="help">
+                API token 請至 <strong>Drime 設定 → 開發者 → API access tokens</strong> 建立。
+                Token 不會到期，可安全重複使用；離開此頁後仍會保留在 NAS 上。
+              </p>
+              <div class="field">
+                <span class="field-label">API Token</span>
+                <div class="input-group">
+                  <input id="set-token" class="input" type="password" placeholder="貼上 Drime API token" spellcheck="false">
+                  <button id="set-token-toggle" class="btn btn-icon" type="button" title="顯示／隱藏" aria-label="顯示或隱藏 token">
+                    <svg class="icon"><use href="#i-eye"></use></svg>
+                  </button>
+                </div>
+                <span class="field-hint" id="set-token-hint">尚未設定 token</span>
+              </div>
+              <div class="field">
+                <span class="field-label">預設工作區</span>
+                <select id="set-workspace" class="input select"></select>
+                <span class="field-hint">按「測試連線」取得帳號與工作區清單。</span>
+              </div>
+              <div class="row">
+                <button id="set-test" class="btn" type="button">測試連線</button>
+                <div id="set-test-result" class="test-result"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3 class="card-title">Web UI</h3></div>
+            <div class="card-body form-grid">
+              <label class="field">
+                <span class="field-label">服務埠號</span>
+                <input id="set-port" class="input" type="number" min="1" max="65535">
+              </label>
+              <label class="field">
+                <span class="field-label">工作階段有效時間（小時）</span>
+                <input id="set-session-hours" class="input" type="number" min="1" max="8760">
+              </label>
+              <p class="help full">修改埠號後需重新啟動 DrimeSync 套件才會生效。</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3 class="card-title">傳輸</h3></div>
+            <div class="card-body form-grid">
+              <label class="field">
+                <span class="field-label">分大小</span>
+                <input id="set-chunk-size" class="input" type="text" placeholder="16Mi">
+              </label>
+              <label class="field">
+                <span class="field-label">同時上傳數量</span>
+                <input id="set-concurrency" class="input" type="number" min="1" max="32">
+              </label>
+              <label class="field">
+                <span class="field-label">頻寬限制</span>
+                <input id="set-bandwidth" class="input" type="text" placeholder="留空代表不限，例如 10M">
+              </label>
+              <label class="field">
+                <span class="field-label">失敗重試次數</span>
+                <input id="set-retries" class="input" type="number" min="0" max="20">
+              </label>
+              <label class="field">
+                <span class="field-label">同時執行的工作數</span>
+                <input id="set-max-jobs" class="input" type="number" min="1" max="5">
+              </label>
+              <p class="help full">
+                NAS 同時跑太多備份會互相搶頻寬與磁碟 IO。預設同時只跑一個工作，
+                其餘會排在「已排隊」，前一個結束後自動接著跑。需要時可調高上限。
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3 class="card-title">帳號</h3></div>
+            <div class="card-body form-grid">
+              <label class="field">
+                <span class="field-label">使用者名稱</span>
+                <input id="set-username" class="input" type="text" autocomplete="username">
+              </label>
+              <label class="field">
+                <span class="field-label">新密碼</span>
+                <input id="set-password" class="input" type="password" autocomplete="new-password" placeholder="留空代表不變更">
+              </label>
+              <label class="field">
+                <span class="field-label">確認新密碼</span>
+                <input id="set-password2" class="input" type="password" autocomplete="new-password" placeholder="再次輸入新密碼">
+              </label>
+              <p class="help full" id="set-password-hint">密碼已設定。</p>
+            </div>
+          </div>
+
+          <div class="card sticky-actions">
+            <div class="row">
+              <button id="settings-save" class="btn btn-primary" type="submit">儲存設定</button>
+              <span id="settings-saved" class="muted"></span>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============================== wizard ============================== -->
+<div id="wizard-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel modal-xl">
+    <header class="modal-head">
+      <h3 id="wizard-title" class="modal-title">新增備份工作</h3>
+      <button class="icon-btn" type="button" data-close aria-label="關閉">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </header>
+    <ol class="steps" id="wizard-steps">
+      <li class="step is-active" data-step="1"><span class="step-no">1</span><span class="step-name">基本資料</span></li>
+      <li class="step" data-step="2"><span class="step-no">2</span><span class="step-name">本機資料夾</span></li>
+      <li class="step" data-step="3"><span class="step-no">3</span><span class="step-name">Drime 目標</span></li>
+      <li class="step" data-step="4"><span class="step-no">4</span><span class="step-name">篩選條件</span></li>
+      <li class="step" data-step="5"><span class="step-no">5</span><span class="step-name">排程與行為</span></li>
+      <li class="step" data-step="6"><span class="step-no">6</span><span class="step-name">確認</span></li>
+    </ol>
+
+    <div class="modal-body">
+      <!-- step 1 -->
+      <div class="wizard-step" data-step="1">
+        <label class="field">
+          <span class="field-label">工作名稱</span>
+          <input id="wiz-name" class="input" type="text" placeholder="例如：家庭相片備份" maxlength="120">
+          <span class="field-hint">名稱會顯示在工作列表與執行紀錄中。</span>
+        </label>
+      </div>
+
+      <!-- step 2 -->
+      <div class="wizard-step" data-step="2" hidden>
+        <div class="picker">
+          <div class="picker-col picker-shares">
+            <div class="picker-title">DSM 共用資料夾</div>
+            <ul id="wiz-shares" class="share-list"></ul>
+          </div>
+          <div class="picker-col picker-browse">
+            <div class="picker-title">
+              <button id="wiz-browse-up" class="btn btn-sm" type="button">
+                <svg class="icon"><use href="#i-up"></use></svg><span>上層</span>
+              </button>
+              <span id="wiz-browse-path" class="mono picker-path"></span>
+              <button id="wiz-browse-select" class="btn btn-sm btn-primary" type="button">選取此資料夾</button>
+            </div>
+            <ul id="wiz-browse-list" class="folder-list"></ul>
+          </div>
+        </div>
+        <div class="chosen">
+          <span class="field-label">已選擇的本機路徑</span>
+          <code id="wiz-local-path" class="mono chosen-path">尚未選擇</code>
+        </div>
+      </div>
+
+      <!-- step 3 -->
+      <div class="wizard-step" data-step="3" hidden>
+        <label class="field">
+          <span class="field-label">工作區</span>
+          <select id="wiz-workspace" class="input select"></select>
+        </label>
+        <div class="field">
+          <span class="field-label">Drime 資料夾</span>
+          <div id="wiz-drime-hint" class="field-hint"></div>
+          <div id="wiz-tree" class="tree"></div>
+        </div>
+        <label class="field">
+          <span class="field-label">遠端路徑（相對於工作區根目錄）</span>
+          <input id="wiz-remote-path" class="input mono" type="text" readonly placeholder="留空代表工作區根目錄">
+        </label>
+        <label class="field">
+          <span class="field-label">或手動輸入遠端路徑</span>
+          <input id="wiz-remote-path-manual" class="input mono" type="text" placeholder="例如 Backup/NAS" spellcheck="false">
+          <span class="field-hint">手動輸入後會覆蓋上方樹狀圖的選擇。</span>
+        </label>
+      </div>
+
+      <!-- step 4 -->
+      <div class="wizard-step" data-step="4" hidden>
+        <label class="field">
+          <span class="field-label">包含樣式</span>
+          <input id="wiz-include" class="input mono" type="text" placeholder="例如 *.jpg, *.mp4">
+          <span class="field-hint">留空代表不過濾。樣式以半形逗號分隔。</span>
+        </label>
+        <label class="field">
+          <span class="field-label">排除樣式</span>
+          <input id="wiz-exclude" class="input mono" type="text" placeholder="例如 @eaDir, *.tmp">
+          <span class="field-hint">留空代表不過濾。樣式以半形逗號分隔。</span>
+        </label>
+        <p class="help">
+          樣式語法接近 rclone glob：<code>*</code> 匹配單一層級、<code>**</code> 匹配任意多層、
+          <code>?</code> 匹配單一字元，<code>[abc]</code> 匹配字元範圍。
+          不含 <code>/</code> 的樣式會比對所有層級的檔名；含 <code>/</code> 的樣式則從來源根目錄算起。
+        </p>
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">最大檔案大小（MiB）</span>
+            <input id="wiz-max-size" class="input" type="number" min="0" step="1">
+            <span class="field-hint">0 代表不限。</span>
+          </label>
+          <label class="field">
+            <span class="field-label">最小檔案大小（KiB）</span>
+            <input id="wiz-min-size" class="input" type="number" min="0" step="1">
+            <span class="field-hint">0 代表不限。</span>
+          </label>
+        </div>
+        <label class="check">
+          <input id="wiz-symlinks" type="checkbox">
+          <span>追蹤符號連結（Symlink）</span>
+        </label>
+      </div>
+
+      <!-- step 5 -->
+      <div class="wizard-step" data-step="5" hidden>
+        <label class="check">
+          <input id="wiz-schedule-enabled" type="checkbox">
+          <span>啟用排程</span>
+        </label>
+        <label class="field">
+          <span class="field-label">排程間隔（分鐘）</span>
+          <input id="wiz-schedule-interval" class="input" type="number" min="1" step="1">
+          <span class="field-hint">例如 60 代表每小時執行一次，1440 代表每天一次。</span>
+        </label>
+        <label class="check">
+          <input id="wiz-run-on-start" type="checkbox">
+          <span>服務啟動時執行</span>
+        </label>
+        <div class="field">
+          <span class="field-label">同步模式</span>
+          <label class="radio"><input type="radio" name="wiz-mode" value="copy" checked><span><strong>只複製（copy）</strong><br>只上傳新增或變更的檔案，不會刪除遠端檔案。</span></label>
+          <label class="radio"><input type="radio" name="wiz-mode" value="mirror"><span><strong>鏡像（mirror）</strong><br>遠端多餘的檔案會被刪除，與本機完全一致。</span></label>
+        </div>
+        <div class="field">
+          <span class="field-label">重複檔名處理</span>
+          <label class="radio"><input type="radio" name="wiz-dup" value="replace" checked><span><strong>覆蓋（replace）</strong><br>以本機檔案覆蓋遠端同名檔案。</span></label>
+          <label class="radio"><input type="radio" name="wiz-dup" value="skip"><span><strong>略過（skip）</strong><br>保留遠端既有的同名檔案，不進行上傳。</span></label>
+          <label class="radio"><input type="radio" name="wiz-dup" value="rename"><span><strong>重新命名（rename）</strong><br>以新檔名上傳，保留遠端原本的檔案。</span></label>
+        </div>
+      </div>
+
+      <!-- step 6 -->
+      <div class="wizard-step" data-step="6" hidden>
+        <p class="help">請確認下列設定，確定無誤後按「儲存工作」。</p>
+        <table class="table table-summary">
+          <tbody id="wiz-summary"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer class="modal-foot">
+      <span id="wizard-hint" class="muted"></span>
+      <div class="spacer"></div>
+      <button id="wizard-cancel" class="btn btn-ghost" type="button" data-close>取消</button>
+      <button id="wizard-prev" class="btn" type="button">上一步</button>
+      <button id="wizard-next" class="btn btn-primary" type="button">下一步</button>
+      <button id="wizard-save" class="btn btn-primary" type="button" hidden>儲存工作</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================== log ============================== -->
+<div id="log-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <aside class="drawer">
+    <header class="modal-head">
+      <h3 id="log-title" class="modal-title">執行日誌</h3>
+      <button class="icon-btn" type="button" data-close aria-label="關閉">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </header>
+    <div id="log-meta" class="drawer-meta"></div>
+    <div id="log-body" class="log-body"></div>
+    <footer class="modal-foot">
+      <span id="log-status" class="muted"></span>
+      <div class="spacer"></div>
+      <button class="btn" type="button" data-close>關閉</button>
+    </footer>
+  </aside>
+</div>
+
+<!-- ============================ manifest ============================ -->
+<div id="manifest-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel modal-xl">
+    <header class="modal-head">
+      <h3 id="manifest-title" class="modal-title">檔案清單</h3>
+      <button class="icon-btn" type="button" data-close aria-label="關閉">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </header>
+    <div class="modal-body">
+      <div class="row toolbar">
+        <div class="input-group search-group">
+          <svg class="icon search-icon"><use href="#i-search"></use></svg>
+          <input id="manifest-search" class="input" type="search" placeholder="搜尋檔案路徑…">
+        </div>
+        <span id="manifest-count" class="muted"></span>
+      </div>
+      <div class="table-wrap table-scroll" id="manifest-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>檔案</th><th class="col-num">大小</th><th>狀態</th><th>上次同步</th></tr>
+          </thead>
+          <tbody id="manifest-body"></tbody>
+        </table>
+      </div>
+      <div id="manifest-empty" class="empty" hidden>
+        <svg class="icon"><use href="#i-files"></use></svg>
+        <p>沒有符合條件的檔案。</p>
+      </div>
+      <div class="pager">
+        <button id="manifest-prev" class="btn btn-sm" type="button">上一頁</button>
+        <span id="manifest-page" class="muted">第 1 / 1 頁</span>
+        <button id="manifest-next" class="btn btn-sm" type="button">下一頁</button>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn" type="button" data-close>關閉</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================= restore ============================ -->
+<div id="restore-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel modal-xl">
+    <header class="modal-head">
+      <h3 id="restore-title" class="modal-title">還原檔案</h3>
+      <button class="icon-btn" type="button" data-close aria-label="關閉">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </header>
+    <div class="modal-body">
+      <div class="row toolbar">
+        <div class="input-group search-group">
+          <svg class="icon search-icon"><use href="#i-search"></use></svg>
+          <input id="restore-search" class="input" type="search" placeholder="搜尋檔案路徑…">
+        </div>
+        <label class="check inline"><input id="restore-select-all" type="checkbox"><span>全選</span></label>
+        <span id="restore-count" class="muted"></span>
+      </div>
+      <div class="table-wrap table-scroll" id="restore-wrap">
+        <table class="table">
+          <thead>
+            <tr><th class="col-check"><span class="visually-hidden">選取</span></th><th>檔案</th><th class="col-num">大小</th><th>狀態</th><th>上次同步</th></tr>
+          </thead>
+          <tbody id="restore-body"></tbody>
+        </table>
+      </div>
+      <div id="restore-empty" class="empty" hidden>
+        <svg class="icon"><use href="#i-files"></use></svg>
+        <p>沒有可還原的檔案，請先執行一次備份。</p>
+      </div>
+      <div class="pager">
+        <button id="restore-prev" class="btn btn-sm" type="button">上一頁</button>
+        <span id="restore-page" class="muted">第 1 / 1 頁</span>
+        <button id="restore-next" class="btn btn-sm" type="button">下一頁</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="picker">
+        <div class="picker-col picker-shares">
+          <div class="picker-title">DSM 共用資料夾</div>
+          <ul id="restore-shares" class="share-list"></ul>
+        </div>
+        <div class="picker-col picker-browse">
+          <div class="picker-title">
+            <button id="restore-browse-up" class="btn btn-sm" type="button">
+              <svg class="icon"><use href="#i-up"></use></svg><span>上層</span>
+            </button>
+            <span id="restore-browse-path" class="mono picker-path"></span>
+            <button id="restore-browse-select" class="btn btn-sm btn-primary" type="button">選取此資料夾</button>
+          </div>
+          <ul id="restore-browse-list" class="folder-list"></ul>
+        </div>
+      </div>
+      <div class="chosen">
+        <span class="field-label">還原目標路徑</span>
+        <code id="restore-target-path" class="mono chosen-path">尚未選擇</code>
+      </div>
+      <div id="restore-result" class="restore-result"></div>
+    </div>
+    <footer class="modal-foot">
+      <span class="muted">不勾選任何檔案時，將還原整個工作目錄。</span>
+      <div class="spacer"></div>
+      <button class="btn" type="button" data-close>取消</button>
+      <button id="restore-start" class="btn btn-primary" type="button">開始還原</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================ confirm ============================= -->
+<div id="confirm-modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel modal-sm">
+    <header class="modal-head">
+      <h3 id="confirm-title" class="modal-title">請確認</h3>
+    </header>
+    <div class="modal-body">
+      <p id="confirm-message" class="confirm-message"></p>
+    </div>
+    <footer class="modal-foot">
+      <div class="spacer"></div>
+      <button id="confirm-cancel" class="btn btn-ghost" type="button" data-close>取消</button>
+      <button id="confirm-ok" class="btn btn-danger" type="button">確定</button>
+    </footer>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

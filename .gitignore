@@ -1,0 +1,21 @@
+# Build artefacts
+build/stage/
+build/*.spk
+*.spk
+bin/
+
+# Local development state (may contain the Drime token and the password hash)
+.drimesync/
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

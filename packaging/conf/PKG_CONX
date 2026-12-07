@@ -1,0 +1,2 @@
+; DrimeSync does not conflict with any other package.
+; The file is kept because DSM expects the conf/ folder of every package.

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Post-installation check: report whether the service came up.
+
+PACKAGE="DrimeSync"
+VARDIR="${SYNOPKG_PKGVAR:-/var/packages/${PACKAGE}/var}"
+PIDFILE="${VARDIR}/run/${PACKAGE}.pid"
+
+if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+    echo "DrimeSync is running (pid $(cat "$PIDFILE"))."
+    echo "Web UI: http://$(hostname):5055/"
+    exit 0
+fi
+
+echo "DrimeSync did not start automatically. Start it from Package Center or run:"
+echo "  synopkg start ${PACKAGE}"
+exit 0

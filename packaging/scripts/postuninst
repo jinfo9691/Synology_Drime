@@ -1,0 +1,71 @@
+#!/bin/sh
+# Clean up after the package was removed.
+# DSM calls this with the argument "1" when the user asked to delete the
+# package data as well. The manifest and the job list live there, so they are
+# only removed when explicitly requested.
+#
+# DSM 7 runs this script as the package user, so only the content of the
+# state directory can be removed - the directory itself belongs to DSM.
+
+PACKAGE="DrimeSync"
+PKGDEST="${SYNOPKG_PKGDEST:-/var/packages/${PACKAGE}/target}"
+VARDIR="${SYNOPKG_PKGVAR:-/var/packages/${PACKAGE}/var}"
+INITIAL_PASSWORD="${VARDIR}/INITIAL_PASSWORD.txt"
+
+# Terminate the rclone processes of this package.
+#
+# This is the last safety net of the uninstall: rclone is started by the
+# service as the package user, so the package user may kill it. A transfer
+# that is still running would otherwise survive the uninstall as an orphan
+# and keep uploading to Drime.
+#
+# The processes are found by their command line: every one of them carries
+# either the bundled binary or our own config file.
+kill_rclone() {
+    COUNT=0
+    ROUND=0
+    while [ $ROUND -lt 6 ]; do
+        FOUND=0
+        for CMDLINE in /proc/[0-9]*/cmdline; do
+            [ -r "$CMDLINE" ] || continue
+            LINE=`tr '\000' ' ' < "$CMDLINE" 2>/dev/null`
+            case "$LINE" in
+                *"${VARDIR}/rclone/rclone.conf"*|*"${PKGDEST}/bin/rclone-linux-"*) ;;
+                *) continue ;;
+            esac
+            PID=`echo "$CMDLINE" | sed 's#^/proc/##; s#/cmdline$##'`
+            if [ $ROUND -eq 0 ]; then
+                kill "$PID" 2>/dev/null && COUNT=$((COUNT + 1))
+            else
+                kill -9 "$PID" 2>/dev/null
+            fi
+            FOUND=$((FOUND + 1))
+        done
+        [ $FOUND -eq 0 ] && break
+        ROUND=$((ROUND + 1))
+        sleep 1
+    done
+    echo "Stopped ${COUNT} rclone process(es)."
+    return 0
+}
+
+# Stop the transfers before the state directory is wiped - the config file
+# path is what identifies the processes.
+kill_rclone
+
+# Never leave a password behind in a world readable file.
+if [ -f "$INITIAL_PASSWORD" ]; then
+    chmod 600 "$INITIAL_PASSWORD" 2>/dev/null
+fi
+
+if [ "$1" = "1" ]; then
+    rm -rf "${VARDIR:?}/"* "${VARDIR:?}"/.[!.]* 2>/dev/null
+    rmdir "$VARDIR" 2>/dev/null
+    echo "DrimeSync data removed."
+else
+    echo "DrimeSync data kept in ${VARDIR}."
+fi
+
+rm -f "${VARDIR}/run/${PACKAGE}.pid" 2>/dev/null
+
+exit 0

@@ -1,0 +1,156 @@
+#!/bin/sh
+# Start / stop / status handling for the DrimeSync service.
+#
+# DSM 7 runs this script as the package user (see conf/privilege), so the
+# script must not rely on root privileges: the pid file and the logs live in
+# the package data directory, which DSM hands over to the package user.
+#
+# The "start" action always exits 0. A failed start must not abort the
+# installation - DSM would report "the package cannot be installed properly"
+# and roll the whole package back. The reason is printed to the package log
+# instead, and "status" still reports the real state.
+
+PACKAGE="DrimeSync"
+PKGDEST="${SYNOPKG_PKGDEST:-/var/packages/${PACKAGE}/target}"
+PKGVAR="${SYNOPKG_PKGVAR:-/var/packages/${PACKAGE}/var}"
+RUNDIR="${PKGVAR}/run"
+PIDFILE="${RUNDIR}/${PACKAGE}.pid"
+STDOUT="${PKGVAR}/logs/stdout.log"
+
+find_python() {
+    for candidate in /usr/local/bin/python3 /usr/local/bin/python3.8 \
+                     /usr/bin/python3 /usr/bin/python3.8 /bin/python3 \
+                     /var/packages/Python3/target/usr/local/bin/python3 \
+                     /var/packages/Python3/target/usr/bin/python3; do
+        if [ -x "$candidate" ]; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+is_running() {
+    [ -f "$PIDFILE" ] || return 1
+    PID=`cat "$PIDFILE" 2>/dev/null`
+    [ -n "$PID" ] || return 1
+    kill -0 "$PID" 2>/dev/null
+}
+
+# Terminate the rclone processes of this package. They are started by the
+# service as the package user, so the package user may kill them. Without
+# this a transfer would survive the service as an orphan and keep uploading
+# to Drime after the package was stopped.
+kill_rclone() {
+    COUNT=0
+    ROUND=0
+    while [ $ROUND -lt 6 ]; do
+        FOUND=0
+        for CMDLINE in /proc/[0-9]*/cmdline; do
+            [ -r "$CMDLINE" ] || continue
+            LINE=`tr '\000' ' ' < "$CMDLINE" 2>/dev/null`
+            case "$LINE" in
+                *"${PKGVAR}/rclone/rclone.conf"*|*"${PKGDEST}/bin/rclone-linux-"*) ;;
+                *) continue ;;
+            esac
+            PID=`echo "$CMDLINE" | sed 's#^/proc/##; s#/cmdline$##'`
+            if [ $ROUND -eq 0 ]; then
+                kill "$PID" 2>/dev/null && COUNT=$((COUNT + 1))
+            else
+                kill -9 "$PID" 2>/dev/null
+            fi
+            FOUND=$((FOUND + 1))
+        done
+        [ $FOUND -eq 0 ] && break
+        ROUND=$((ROUND + 1))
+        sleep 1
+    done
+    echo "Stopped ${COUNT} rclone process(es)."
+    return 0
+}
+
+start_service() {
+    if is_running; then
+        echo "DrimeSync is already running (pid `cat $PIDFILE`)."
+        return 0
+    fi
+
+    PYTHON=`find_python`
+    if [ -z "$PYTHON" ]; then
+        echo "Python 3 not found - DrimeSync cannot start."
+        echo "Install the 'Python3' package from Package Center and start DrimeSync again."
+        return 0
+    fi
+
+    mkdir -p "$RUNDIR" "${PKGVAR}/logs" "${PKGVAR}/rclone" 2>/dev/null
+    : > "$STDOUT" 2>/dev/null
+
+    # Give the service a moment, then verify it really came up.
+    "$PYTHON" "${PKGDEST}/app/main.py" >> "$STDOUT" 2>&1 &
+    PID=$!
+    echo $PID > "$PIDFILE" 2>/dev/null
+
+    sleep 2
+    if is_running; then
+        echo "DrimeSync started (pid ${PID}). Web UI: http://$(hostname):5055/"
+        return 0
+    fi
+
+    rm -f "$PIDFILE"
+    echo "DrimeSync did not start. See ${STDOUT} for details:"
+    tail -n 20 "$STDOUT" 2>/dev/null
+    return 0
+}
+
+stop_service() {
+    if ! is_running; then
+        rm -f "$PIDFILE"
+        kill_rclone
+        echo "DrimeSync is not running."
+        return 0
+    fi
+    PID=`cat "$PIDFILE"`
+    kill "$PID" 2>/dev/null
+    COUNT=0
+    while kill -0 "$PID" 2>/dev/null && [ $COUNT -lt 30 ]; do
+        sleep 1
+        COUNT=$((COUNT + 1))
+    done
+    if kill -0 "$PID" 2>/dev/null; then
+        kill -9 "$PID" 2>/dev/null
+    fi
+    rm -f "$PIDFILE"
+    # The service is gone - make sure that no transfer is left running.
+    kill_rclone
+    echo "DrimeSync stopped."
+    return 0
+}
+
+status_service() {
+    if is_running; then
+        echo "DrimeSync is running (pid `cat $PIDFILE`)."
+        exit 0
+    fi
+    echo "DrimeSync is not running."
+    exit 1
+}
+
+case "$1" in
+    start)
+        start_service
+        ;;
+    stop)
+        stop_service
+        ;;
+    restart)
+        stop_service
+        start_service
+        ;;
+    status)
+        status_service
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|status}"
+        exit 1
+        ;;
+esac

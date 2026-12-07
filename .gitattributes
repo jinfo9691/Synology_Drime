@@ -1,0 +1,20 @@
+# Everything is checked out with LF endings.
+#
+# This is not a style choice: the DSM lifecycle scripts in packaging/scripts/
+# are executed by /bin/sh on the NAS. A single CRLF line makes them fail with
+# "not found" or a syntax error, and the package would be broken. The global
+# core.autocrlf=true of Git for Windows would otherwise rewrite them.
+* text=auto eol=lf
+
+# Shell scripts must never carry a byte order mark.
+*.sh text eol=lf
+packaging/scripts/* text eol=lf
+
+# Binary files (the bundled rclone builds are git-ignored, but be explicit).
+*.png binary
+*.jpg binary
+*.ico binary
+*.gz binary
+*.tgz binary
+*.spk binary
+*.exe binary

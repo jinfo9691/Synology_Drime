@@ -1,0 +1,19 @@
+{
+    "defaults": {
+        "run-as": "package"
+    },
+    "tool": [
+        {
+            "relpath": "bin/rclone-linux-amd64",
+            "user": "package",
+            "group": "package",
+            "permission": "0755"
+        },
+        {
+            "relpath": "bin/rclone-linux-arm64",
+            "user": "package",
+            "group": "package",
+            "permission": "0755"
+        }
+    ]
+}

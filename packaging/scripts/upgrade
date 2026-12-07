@@ -1,0 +1,20 @@
+#!/bin/sh
+# Called when the package is upgraded. The state directory is preserved.
+
+PACKAGE="DrimeSync"
+TARGET="${SYNOPKG_PKGDEST:-/var/packages/${PACKAGE}/target}"
+VARDIR="${SYNOPKG_PKGVAR:-/var/packages/${PACKAGE}/var}"
+
+mkdir -p "$VARDIR" "$VARDIR/logs" "$VARDIR/rclone" "$VARDIR/run" 2>/dev/null
+
+chmod 700 "$VARDIR" 2>/dev/null
+chmod 700 "$VARDIR/rclone" 2>/dev/null
+chmod 700 "$VARDIR/run" 2>/dev/null
+
+for binary in "$TARGET"/bin/rclone-linux-*; do
+    if [ -f "$binary" ]; then
+        chmod 755 "$binary" 2>/dev/null
+    fi
+done
+
+exit 0

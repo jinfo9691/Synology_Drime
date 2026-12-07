@@ -1,0 +1,56 @@
+#!/bin/sh
+# Pre-installation checks for DrimeSync.
+#
+# DSM aborts the whole installation when a lifecycle script returns a non-zero
+# exit code ("the package cannot be installed properly"). Every check below is
+# therefore reported as a warning only - the script always exits 0. The real
+# verification happens in start-stop-status, where a missing Python is
+# reported in the package log without breaking the installation.
+
+PACKAGE="DrimeSync"
+
+DSM_VERSION_FILE=""
+for candidate in /etc/syno_release /etc.defaults/VERSION /etc/VERSION; do
+    if [ -r "$candidate" ]; then
+        DSM_VERSION_FILE="$candidate"
+        break
+    fi
+done
+
+DSM_MAJOR=""
+if [ -n "$DSM_VERSION_FILE" ]; then
+    DSM_MAJOR=`grep '^majorversion' "$DSM_VERSION_FILE" 2>/dev/null | head -n 1 | cut -d '=' -f 2 | tr -d '" \r'`
+fi
+
+if [ -n "$DSM_MAJOR" ] && [ "$DSM_MAJOR" != "7" ]; then
+    echo "WARNING: DrimeSync targets DSM 7.x (found major version ${DSM_MAJOR})."
+fi
+
+# Python 3.8+ is required to run the service. DSM ships one on 7.2+, older
+# releases need the "Python3" package from Package Center.
+PYTHON=""
+for candidate in /usr/local/bin/python3 /usr/local/bin/python3.8 \
+                 /usr/bin/python3 /usr/bin/python3.8 /bin/python3 \
+                 /var/packages/Python3/target/usr/local/bin/python3 \
+                 /var/packages/Python3/target/usr/bin/python3; do
+    if [ -x "$candidate" ]; then
+        PYTHON="$candidate"
+        break
+    fi
+done
+
+if [ -z "$PYTHON" ]; then
+    echo "WARNING: Python 3 was not found on this NAS."
+    echo "WARNING: Install the 'Python3' package from Package Center and start DrimeSync again."
+else
+    VERSION=`"$PYTHON" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null`
+    MAJOR=`echo "$VERSION" | cut -d. -f1`
+    MINOR=`echo "$VERSION" | cut -d. -f2`
+    if [ -z "$VERSION" ] || [ "$MAJOR" -lt 3 ] || { [ "$MAJOR" -eq 3 ] && [ "$MINOR" -lt 8 ]; }; then
+        echo "WARNING: DrimeSync needs Python 3.8 or newer (found ${VERSION:-unknown})."
+    else
+        echo "DrimeSync pre-check passed (Python ${VERSION}, DSM ${DSM_MAJOR:-unknown})."
+    fi
+fi
+
+exit 0
