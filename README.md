@@ -1,5 +1,9 @@
 # DrimeSync — Synology 上的 Drime 雲端備份套件
 
+> Drime Cloud 是一個功能強大的雲端儲存平台，可讓您安全地儲存、管理和共用檔案。
+> 我們的 API 提供對 Drime Cloud 所有功能的程式存取。
+> 此專案是 Synology NAS 下的套件，提供你備份 NAS 下的檔案到 Drime。
+
 把 NAS 上的資料夾單向備份到 [Drime Cloud](https://www.drime.cloud/)（歐盟代管的雲端儲存），
 排程執行、支援篩選規則、支援還原，操作方式接近 DSM 官方的 CloudSync。
 
